@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Factura COSEDOM</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #e5e5e5; margin: 0; padding: 20px; }
+  .toolbar { max-width: 800px; margin: 0 auto 12px auto; text-align: right; }
+  .toolbar button { background: #1e3a8a; color: white; border: none; font-weight: bold; font-size: 14px; padding: 10px 20px; border-radius: 6px; cursor: pointer; margin-left: 8px; }
+  .toolbar button.sec { background: #555; }
+  .toolbar button:hover { opacity: .88; }
+
+  .sheet { max-width: 800px; margin: 0 auto; background: white; box-shadow: 0 2px 8px rgba(0,0,0,.2); padding: 32px; }
+
+  .header { display: flex; align-items: center; }
+  .header img { width: 90px; height: 90px; object-fit: contain; margin-right: 16px; }
+  .header .titlebox { flex: 1; text-align: center; }
+  .header .name { font-size: 40px; font-weight: 900; letter-spacing: 2px; color: #1e3a8a; }
+  .header .sub { font-size: 16px; font-weight: bold; color: #1e3a8a; }
+  .header .spacer { width: 90px; }
+
+  .line-thick { border-top: 2px solid #c98a8a; margin-top: 8px; margin-bottom: 3px; }
+  .line-thin { border-top: 1px solid #c98a8a; margin-bottom: 8px; }
+  .slogan { text-align: center; font-size: 15px; font-weight: bold; color: #1e3a8a; margin-bottom: 22px; }
+
+  .factura-title { text-align: center; font-size: 28px; font-weight: 900; letter-spacing: 1px; margin-bottom: 4px; }
+  .nofecha { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-bottom: 14px; font-size: 13px; }
+  .nofecha .row { display: flex; align-items: center; gap: 6px; }
+  .nofecha b { font-size: 13px; }
+  .nofecha input { border: none; border-bottom: 1px solid #333; font-size: 13px; background: transparent; font-family: "Times New Roman", serif; font-style: italic; }
+  #nofactura { width: 70px; font-weight: bold; font-style: normal; font-family: Arial, sans-serif; }
+  #fecha { width: 260px; text-align: center; }
+
+  .client { font-size: 13px; margin-bottom: 14px; }
+  .field { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .field label { font-weight: bold; width: 80px; flex-shrink: 0; }
+  .field input { flex: 1; border: none; border-bottom: 1px solid #333; font-size: 13px; font-family: "Times New Roman", serif; font-style: italic; background: transparent; padding: 2px 4px; }
+  .field input:focus { border-bottom-color: #1e3a8a; outline: none; }
+
+  table.items { width: 100%; border-collapse: collapse; font-size: 13px; border: 1.5px solid #111; }
+  table.items th { border: 1.5px solid #111; padding: 3px; text-align: center; font-size: 12px; }
+  table.items td { border-left: 1.5px solid #111; border-right: 1.5px solid #111; padding: 2px 4px; vertical-align: top; font-family: "Times New Roman", serif; font-style: italic; }
+  table.items td input[type="number"] { width: 100%; border: none; background: transparent; text-align: center; font-size: 13px; font-family: inherit; font-style: inherit; }
+  table.items td textarea { width: 100%; border: none; background: transparent; resize: none; overflow: hidden; font-size: 13px; font-family: inherit; font-style: inherit; }
+  table.items td.val { text-align: right; padding-right: 8px; }
+  table.items td .ph-wrap input { text-align: right; }
+  td.notes-cell textarea { min-height: 210px; }
+
+  .row-buttons { margin: 6px 0 10px 0; }
+  .row-buttons button { background: none; border: none; color: #2563eb; font-size: 12px; cursor: pointer; margin-right: 16px; padding: 0; }
+  .row-buttons button.remove { color: #b91c1c; }
+
+  .totals-wrap { display: flex; justify-content: flex-end; }
+  table.totals { font-size: 13px; border-collapse: collapse; }
+  table.totals td { border: 1.5px solid #111; padding: 3px 8px; }
+  table.totals td:first-child { font-weight: bold; text-align: right; }
+  table.totals td:last-child { min-width: 120px; text-align: right; font-family: "Times New Roman", serif; font-style: italic; }
+  table.totals tr.grand td:last-child { background: #facc15; font-weight: bold; }
+
+  .firmas { position: relative; display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; height: 130px; }
+  .firma { width: 250px; border-top: 1px solid #111; text-align: center; font-size: 13px; padding-top: 2px; }
+  .firma.prep { position: relative; }
+  .firmas img.sello { position: absolute; left: 10px; bottom: 4px; width: 190px; height: auto; pointer-events: none; }
+
+  .footer { margin-top: 18px; text-align: center; font-size: 12px; color: #222; line-height: 1.6; }
+
+  @page { size: letter; margin: 0; }
+  @media print {
+    html, body { background: white; padding: 0; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .row-buttons { display: none; }
+    .sheet { box-shadow: none; max-width: 100%; padding: 10mm 12mm; page-break-inside: avoid; }
+    .header img { width: 75px; height: 75px; }
+    .header .name { font-size: 34px; }
+    .slogan { margin-bottom: 12px; }
+    td.notes-cell textarea { min-height: 190px; }
+    .firmas { height: 115px; }
+    input::placeholder, textarea::placeholder { color: transparent; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="sec" onclick="nuevaFactura()">Nueva factura</button>
+  <button onclick="guardarNo(); window.print()">Imprimir / Guardar PDF</button>
+</div>
+
+<div class="sheet">
+  <div class="header">
+    <img src="logo.png" alt="Logo">
+    <div class="titlebox">
+      <div class="name">COSEDOM</div>
+      <div class="sub">Compañía de Seguridad Dominicana S.R.L.</div>
+    </div>
+    <div class="spacer"></div>
+  </div>
+  <div class="line-thick"></div>
+  <div class="line-thin"></div>
+  <div class="slogan">CONFIANZA-HONRADEZ- PUNTUALIDAD</div>
+
+  <div class="factura-title">FACTURA</div>
+  <div class="nofecha">
+    <div class="row"><b>No.</b><input type="number" id="nofactura" oninput="guardarNo()"></div>
+    <div class="row"><b>FECHA:</b><input type="text" id="fecha"></div>
+  </div>
+
+  <div class="client">
+    <div class="field"><label>SEÑORES:</label><input id="c_senores"></div>
+    <div class="field"><label>RNC</label><input id="c_rnc"></div>
+    <div class="field"><label>DIRECCIÓN:</label><input id="c_direccion"></div>
+  </div>
+
+  <table class="items">
+    <thead>
+      <tr>
+        <th style="width:60px;">CANT.</th>
+        <th>DESCRIPCION</th>
+        <th style="width:100px;">PRECIO</th>
+        <th style="width:110px;">VALOR</th>
+      </tr>
+    </thead>
+    <tbody id="itemsBody"></tbody>
+    <tbody>
+      <tr>
+        <td></td>
+        <td class="notes-cell"><textarea id="notas" placeholder="Notas, periodo, horas, etc." oninput="autoGrow(this)"></textarea></td>
+        <td></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="row-buttons">
+    <button onclick="addRow()">+ Agregar fila</button>
+    <button class="remove" onclick="removeRow()">- Quitar fila</button>
+  </div>
+
+  <div class="totals-wrap">
+    <table class="totals">
+      <tr><td>SUB TOTAL</td><td id="subtotalCell"></td></tr>
+      <tr class="grand"><td>TOTAL GENERAL</td><td id="totalCell"></td></tr>
+    </table>
+  </div>
+
+  <div class="firmas">
+    <img class="sello" src="sello.png" alt="Sello COSEDOM">
+    <div class="firma prep">PREPARADO POR</div>
+    <div class="firma">RECIBIDO POR</div>
+  </div>
+
+  <div class="footer">
+    Av. Rómulo Betancourt 1452 Bella Vista D.N local 07 Residencial Maria, Santo Domingo, R.D<br>
+    Tel: 809-548-8427 -E-mail: cseguridaddominicana@gmail.com - RNC: 10153080-4
+  </div>
+</div>
+
+<script>
+  function fechaLarga() {
+    return new Date().toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+  function fmt(n) {
+    return (Number(n) || 0).toLocaleString("es-DO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function autoGrow(el) {
+    el.style.height = "auto";
+    el.style.height = Math.max(el.scrollHeight + 2, 40) + "px";
+  }
+
+  // Numeración guardada en el navegador
+  function leerNo() { try { return parseInt(localStorage.getItem("cosedom_fact_no")) || 0; } catch (e) { return 0; } }
+  function guardarNo() {
+    const v = document.getElementById("nofactura").value;
+    try { if (v) localStorage.setItem("cosedom_fact_no", v); } catch (e) {}
+  }
+
+  function makeRow() {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input type="number" class="cant" oninput="recalcRow(this)"></td>
+      <td><textarea class="desc" rows="1" oninput="autoGrow(this)"></textarea></td>
+      <td class="ph-wrap"><input type="number" class="ph" step="0.01" oninput="recalcRow(this)"></td>
+      <td class="val"><span class="totalDisplay"></span></td>`;
+    return tr;
+  }
+  function addRow() { document.getElementById("itemsBody").appendChild(makeRow()); }
+  function removeRow() {
+    const body = document.getElementById("itemsBody");
+    if (body.children.length > 1) { body.removeChild(body.lastElementChild); recalcTotals(); }
+  }
+
+  function recalcRow(el) {
+    const tr = el.closest("tr");
+    const cant = parseFloat(tr.querySelector(".cant").value) || 0;
+    const ph = parseFloat(tr.querySelector(".ph").value) || 0;
+    const total = cant * ph;
+    tr.dataset.total = total;
+    tr.querySelector(".totalDisplay").textContent = total ? fmt(total) : "";
+    recalcTotals();
+  }
+  function recalcTotals() {
+    let sub = 0;
+    document.querySelectorAll("#itemsBody tr").forEach(tr => { sub += parseFloat(tr.dataset.total) || 0; });
+    document.getElementById("subtotalCell").textContent = sub ? fmt(sub) : "";
+    document.getElementById("totalCell").textContent = sub ? fmt(sub) : "";
+  }
+
+  function nuevaFactura() {
+    if (!confirm("¿Limpiar la factura y pasar al siguiente número?")) return;
+    ["c_senores", "c_rnc", "c_direccion", "notas"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("notas").style.height = "";
+    document.getElementById("itemsBody").innerHTML = "";
+    for (let i = 0; i < 4; i++) addRow();
+    document.getElementById("nofactura").value = leerNo() + 1;
+    guardarNo();
+    document.getElementById("fecha").value = fechaLarga();
+    recalcTotals();
+  }
+
+  // Inicio
+  document.getElementById("fecha").value = fechaLarga();
+  document.getElementById("nofactura").value = leerNo() ? leerNo() + 1 : "";
+  for (let i = 0; i < 4; i++) addRow();
+</script>
+</body>
+</html>
